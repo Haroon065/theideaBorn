@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studiomax - Find & Collaborate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide-react@0.292.0/dist/lucide-react.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-cyan': '#00ffff',
+                        'brand-purple': '#8A2BE2',
+                        'brand-magenta': '#FF00FF',
+                        'brand-teal': '#008080',
+                    },
+                    boxShadow: {
+                        'glow-cyan': '0 0 15px rgba(0, 255, 255, 0.6)',
+                        'glow-purple': '0 0 15px rgba(138, 43, 226, 0.6)',
+                        'clay': 'inset 4px 4px 8px rgba(0,0,0,0.4), inset -4px -4px 8px rgba(255,255,255,0.15)',
+                        'clay-hover': 'inset 2px 2px 4px rgba(0,0,0,0.4), inset -2px -2px 4px rgba(255,255,255,0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #111827; /* Dark background */
+            color: #E5E7EB; /* Light text */
+            overflow-x: hidden;
+        }
+
+        .aurora-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .aurora-background::before, .aurora-background::after {
+            content: '';
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.25;
+            animation: moveGradient 20s linear infinite;
+        }
+
+        .aurora-background::before {
+            background: radial-gradient(circle, var(--tw-color-brand-cyan), transparent 60%);
+            top: -20%;
+            left: -20%;
+        }
+
+        .aurora-background::after {
+            background: radial-gradient(circle, var(--tw-color-brand-purple), transparent 60%);
+            bottom: -20%;
+            right: -20%;
+            animation-delay: -10s;
+        }
+
+        @keyframes moveGradient {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100px, 50px) rotate(45deg); }
+            50% { transform: translate(0, 100px) rotate(90deg); }
+            75% { transform: translate(-50px, 50px) rotate(135deg); }
+        }
+
+        .glass-card {
+            background: rgba(31, 41, 55, 0.5); /* Semi-transparent dark bg */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(0, 255, 255, 0.3);
+        }
+        
+        .clay-button {
+            transition: all 0.2s ease-in-out;
+            box-shadow: var(--tw-shadow-clay);
+        }
+        .clay-button:hover {
+            transform: scale(0.98);
+            box-shadow: var(--tw-shadow-clay-hover);
+        }
+
+        .page {
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block; /* Shown when active */
+        }
+        
+        .nav-link.active {
+             color: var(--tw-color-brand-cyan);
+             text-shadow: 0 0 8px var(--tw-color-brand-cyan);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans">
+
+    <div class="aurora-background"></div>
+
+    <div id="app-container" class="min-h-screen p-4 sm:p-6 lg:p-8">
+        
+        <!-- Header / Navigation -->
+        <header class="glass-card rounded-xl p-4 mb-8 flex justify-between items-center sticky top-4 z-50">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="navigateTo('homePage')">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="url(#grad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="url(#grad3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="grad1" x1="2" y1="7" x2="22" y2="7" gradientUnits="userSpaceOnUse"><stop stop-color="#00ffff"/><stop offset="1" stop-color="#FF00FF"/></linearGradient>
+                        <linearGradient id="grad2" x1="2" y1="19.5" x2="22" y2="19.5" gradientUnits="userSpaceOnUse"><stop stop-color="#FF00FF"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient>
+                        <linearGradient id="grad3" x1="2" y1="14.5" x2="22" y2="14.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00ffff"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient>
+                    </defs>
+                </svg>
+                <h1 class="text-2xl font-bold tracking-tighter">Studiomax</h1>
+            </div>
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#" class="nav-link font-medium hover:text-brand-cyan transition-colors" onclick="navigateTo('homePage')">Home</a>
+                <a href="#" class="nav-link font-medium hover:text-brand-cyan transition-colors" onclick="navigateTo('searchPage')">Find Designers</a>
+                <a href="#" class="nav-link font-medium hover:text-brand-cyan transition-colors" onclick="navigateTo('creatorDashboardPage')">Creator Hub</a>
+                <a href="#" class="nav-link font-medium hover:text-brand-cyan transition-colors" onclick="navigateTo('designerDashboardPage')">Designer Hub</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                 <button class="clay-button bg-gray-700 p-2 rounded-full text-gray-300 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                </button>
+                <button class="clay-button bg-gray-700 p-2 rounded-full">
+                    <img src="https://i.pravatar.cc/40?u=user1" alt="User Avatar" class="w-6 h-6 rounded-full">
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <!-- HOMEPAGE -->
+            <div id="homePage" class="page active">
+                <section class="text-center my-24">
+                    <h2 class="text-5xl md:text-7xl font-extrabold tracking-tighter mb-4">The Future of <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-cyan to-brand-purple">Creative</span> Collaboration.</h2>
+                    <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto mb-8">A seamless platform for creators to find elite designers and manage projects in a powerful virtual studio.</p>
+                    <div class="flex justify-center space-x-4">
+                        <button class="clay-button bg-gradient-to-r from-brand-cyan to-brand-purple text-white font-bold py-3 px-8 rounded-full text-lg" onclick="navigateTo('searchPage')">Find a Designer</button>
+                        <button class="clay-button bg-gray-700 text-white font-bold py-3 px-8 rounded-full text-lg" onclick="navigateTo('designerDashboardPage')">Become a Designer</button>
+                    </div>
+                </section>
+                <!-- Featured Designers -->
+                <section>
+                    <h3 class="text-3xl font-bold mb-6 tracking-tight">Featured Designers</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Designer Card -->
+                        <div class="glass-card rounded-xl p-4 text-center">
+                             <img src="https://i.pravatar.cc/150?u=designer1" alt="Designer 1" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-cyan shadow-glow-cyan">
+                             <h4 class="text-xl font-bold">Alina Petrova</h4>
+                             <p class="text-brand-cyan">UI/UX & Interaction Design</p>
+                             <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                                 <!-- Star Icons Here -->
+                                 <p class="text-gray-300 ml-2">4.9 (120 reviews)</p>
+                             </div>
+                        </div>
+                        <!-- More cards... -->
+                        <div class="glass-card rounded-xl p-4 text-center">
+                             <img src="https://i.pravatar.cc/150?u=designer2" alt="Designer 2" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-purple shadow-glow-purple">
+                             <h4 class="text-xl font-bold">Kenji Tanaka</h4>
+                             <p class="text-brand-purple">3D Modeling & Animation</p>
+                             <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                                 <p class="text-gray-300 ml-2">5.0 (88 reviews)</p>
+                             </div>
+                        </div>
+                         <div class="glass-card rounded-xl p-4 text-center">
+                             <img src="https://i.pravatar.cc/150?u=designer3" alt="Designer 3" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-magenta">
+                             <h4 class="text-xl font-bold">Sarah Chen</h4>
+                             <p class="text-brand-magenta">Branding & Logo Design</p>
+                             <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                                 <p class="text-gray-300 ml-2">4.8 (215 reviews)</p>
+                             </div>
+                        </div>
+                         <div class="glass-card rounded-xl p-4 text-center">
+                             <img src="https://i.pravatar.cc/150?u=designer4" alt="Designer 4" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-teal">
+                             <h4 class="text-xl font-bold">Marco Rossi</h4>
+                             <p class="text-brand-teal">Web Development & Motion</p>
+                             <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                                 <p class="text-gray-300 ml-2">4.9 (95 reviews)</p>
+                             </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- CREATOR DASHBOARD -->
+            <div id="creatorDashboardPage" class="page">
+                <h2 class="text-4xl font-bold mb-8">Creator Dashboard</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left Column -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-2xl font-bold mb-4">Active Projects</h3>
+                            <!-- Project Item -->
+                            <div class="flex items-center justify-between p-4 bg-gray-800/50 rounded-lg hover:bg-gray-700/50 transition-colors cursor-pointer" onclick="navigateTo('studioPage')">
+                                <div>
+                                    <h4 class="font-bold text-lg">E-commerce App Redesign</h4>
+                                    <p class="text-sm text-gray-400">Working with Alina Petrova</p>
+                                </div>
+                                <div class="w-1/3">
+                                    <div class="w-full bg-gray-600 rounded-full h-2.5">
+                                        <div class="bg-brand-cyan h-2.5 rounded-full" style="width: 75%"></div>
+                                    </div>
+                                    <p class="text-xs text-right mt-1">75% Complete</p>
+                                </div>
+                                <button class="clay-button bg-gray-700 p-2 rounded-full text-gray-300">
+                                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                </button>
+                            </div>
+                            <!-- More Projects -->
+                        </div>
+                        <div class="glass-card rounded-xl p-6">
+                             <h3 class="text-2xl font-bold mb-4">Recent Messages</h3>
+                             <!-- Message Item -->
+                             <div class="flex items-start space-x-4 p-3 rounded-lg hover:bg-gray-800/50">
+                                 <img src="https://i.pravatar.cc/150?u=designer2" class="w-10 h-10 rounded-full" />
+                                 <div>
+                                     <p class="font-bold">Kenji Tanaka</p>
+                                     <p class="text-sm text-gray-400">Just sent over the V2 render for the spaceship model. Let me know what you think!</p>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                    <!-- Right Column -->
+                    <div class="space-y-6">
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-4">Quick Stats</h3>
+                            <div class="space-y-3">
+                                <p><strong>Active Projects:</strong> <span class="text-brand-cyan font-bold text-lg">3</span></p>
+                                <p><strong>Total Spend:</strong> <span class="text-brand-cyan font-bold text-lg">$12,450</span></p>
+                                <p><strong>Completed Projects:</strong> <span class="text-brand-cyan font-bold text-lg">18</span></p>
+                            </div>
+                        </div>
+                         <div class="glass-card rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-4">Actions</h3>
+                            <button class="w-full text-left clay-button bg-gray-700 p-3 rounded-lg" onclick="navigateTo('searchPage')">Find New Designer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESIGNER DASHBOARD -->
+             <div id="designerDashboardPage" class="page">
+                 <h2 class="text-4xl font-bold mb-8">Designer Dashboard</h2>
+                 <!-- Content is similar to Creator, but with a designer's perspective -->
+                 <p class="text-gray-400">Designer-specific content like earnings, project invitations, and profile management would go here.</p>
+             </div>
+
+            <!-- SEARCH DESIGNERS -->
+            <div id="searchPage" class="page">
+                <h2 class="text-4xl font-bold mb-2">Find a Designer</h2>
+                <p class="text-gray-400 mb-8">Browse our curated list of top-tier creative professionals.</p>
+                <!-- Filters -->
+                <div class="glass-card rounded-xl p-4 mb-8 flex flex-wrap gap-4 items-center">
+                    <input type="text" placeholder="Search by skill (e.g., UI/UX, 3D...)" class="flex-grow bg-gray-800/50 border border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-cyan focus:outline-none">
+                    <select class="bg-gray-800/50 border border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-cyan focus:outline-none">
+                        <option>Category</option>
+                        <option>Web Design</option>
+                        <option>3D & Animation</option>
+                        <option>Branding</option>
+                    </select>
+                     <select class="bg-gray-800/50 border border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-cyan focus:outline-none">
+                        <option>Rating</option>
+                        <option>4.5+ Stars</option>
+                        <option>4.0+ Stars</option>
+                    </select>
+                    <button class="clay-button bg-brand-purple text-white font-bold py-2 px-6 rounded-lg">Search</button>
+                </div>
+                <!-- Designer Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Designer Card -->
+                    <div class="glass-card rounded-xl p-4 text-center">
+                         <img src="https://i.pravatar.cc/150?u=designer1" alt="Designer 1" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-cyan shadow-glow-cyan">
+                         <h4 class="text-xl font-bold">Alina Petrova</h4>
+                         <p class="text-brand-cyan">UI/UX & Interaction Design</p>
+                         <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                             <p class="text-gray-300 ml-2">4.9 (120 reviews)</p>
+                         </div>
+                    </div>
+                    <!-- More cards... -->
+                    <div class="glass-card rounded-xl p-4 text-center">
+                         <img src="https://i.pravatar.cc/150?u=designer2" alt="Designer 2" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-purple shadow-glow-purple">
+                         <h4 class="text-xl font-bold">Kenji Tanaka</h4>
+                         <p class="text-brand-purple">3D Modeling & Animation</p>
+                         <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                             <p class="text-gray-300 ml-2">5.0 (88 reviews)</p>
+                         </div>
+                    </div>
+                     <div class="glass-card rounded-xl p-4 text-center">
+                         <img src="https://i.pravatar.cc/150?u=designer3" alt="Designer 3" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-magenta">
+                         <h4 class="text-xl font-bold">Sarah Chen</h4>
+                         <p class="text-brand-magenta">Branding & Logo Design</p>
+                         <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                             <p class="text-gray-300 ml-2">4.8 (215 reviews)</p>
+                         </div>
+                    </div>
+                     <div class="glass-card rounded-xl p-4 text-center">
+                         <img src="https://i.pravatar.cc/150?u=designer4" alt="Designer 4" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-teal">
+                         <h4 class="text-xl font-bold">Marco Rossi</h4>
+                         <p class="text-brand-teal">Web Development & Motion</p>
+                         <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                             <p class="text-gray-300 ml-2">4.9 (95 reviews)</p>
+                         </div>
+                    </div>
+                     <div class="glass-card rounded-xl p-4 text-center">
+                         <img src="https://i.pravatar.cc/150?u=designer5" alt="Designer 5" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-cyan">
+                         <h4 class="text-xl font-bold">Liam Gallagher</h4>
+                         <p class="text-brand-cyan">Mobile App UI</p>
+                         <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                             <p class="text-gray-300 ml-2">4.9 (150 reviews)</p>
+                         </div>
+                    </div>
+                     <div class="glass-card rounded-xl p-4 text-center">
+                         <img src="https://i.pravatar.cc/150?u=designer6" alt="Designer 6" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-brand-purple">
+                         <h4 class="text-xl font-bold">Chloe Kim</h4>
+                         <p class="text-brand-purple">Illustration & Icons</p>
+                         <div class="flex justify-center items-center space-x-1 mt-2 text-yellow-400">
+                             <p class="text-gray-300 ml-2">5.0 (102 reviews)</p>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROJECT BASKET / STUDIO -->
+            <div id="studioPage" class="page">
+                <div class="mb-6">
+                    <h2 class="text-4xl font-bold">Project: E-commerce App Redesign</h2>
+                    <p class="text-gray-400">A collaborative space to manage your project from start to finish.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <!-- Left Sidebar -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="font-bold text-xl mb-4">Project Details</h3>
+                            <div class="flex items-center space-x-3 mb-4">
+                                <img src="https://i.pravatar.cc/150?u=designer1" class="w-12 h-12 rounded-full border-2 border-brand-cyan" />
+                                <div>
+                                    <p class="font-bold">Alina Petrova</p>
+                                    <p class="text-sm text-gray-400">UI/UX Designer</p>
+                                </div>
+                            </div>
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Overall Progress</h4>
+                                <div class="w-full bg-gray-600 rounded-full h-4">
+                                    <div class="bg-gradient-to-r from-brand-cyan to-brand-purple h-4 rounded-full flex items-center justify-center text-xs font-bold" style="width: 75%">75%</div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Team Members</h4>
+                                <div class="flex items-center space-x-2 mb-4">
+                                    <img src="https://i.pravatar.cc/40?u=user1" alt="User Avatar" class="w-10 h-10 rounded-full" title="You">
+                                    <img src="https://i.pravatar.cc/150?u=designer1" class="w-10 h-10 rounded-full" title="Alina Petrova">
+                                    <button class="w-10 h-10 rounded-full bg-gray-700/50 border-2 border-dashed border-gray-500 flex items-center justify-center text-gray-400 hover:bg-gray-700 hover:text-white transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-xl p-6">
+                            <h3 class="font-bold text-xl mb-4">Project Files</h3>
+                            <ul class="space-y-2">
+                                <li class="flex items-center space-x-2 text-sm text-gray-300"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg><span>Wireframes_v3.fig</span></li>
+                                <li class="flex items-center space-x-2 text-sm text-gray-300"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m10 14-2 2 2 2"/><path d="m14 18 2-2-2-2"/></svg><span>UserFlow.xml</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Area -->
+                    <div class="lg:col-span-3">
+                         <div class="glass-card rounded-xl">
+                            <div class="p-4 border-b border-white/10 flex space-x-4">
+                                <button class="studio-tab-btn active" onclick="switchStudioTab('taskBoard')">Task Board</button>
+                                <button class="studio-tab-btn" onclick="switchStudioTab('revisions')">Revisions</button>
+                                <button class="studio-tab-btn" onclick="switchStudioTab('chat')">Chat</button>
+                                <button class="studio-tab-btn" onclick="switchStudioTab('meetings')">Meetings</button>
+                            </div>
+                            <div class="p-6">
+                                <!-- TASK BOARD -->
+                                <div id="taskBoard" class="studio-tab-content">
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <!-- Columns -->
+                                        <div>
+                                            <h4 class="font-bold mb-3">To Do (3)</h4>
+                                            <div class="space-y-3">
+                                                <div class="bg-gray-800/70 p-3 rounded-lg"><p>Design product detail page</p></div>
+                                                <div class="bg-gray-800/70 p-3 rounded-lg"><p>Create checkout flow prototype</p></div>
+                                                <div class="bg-gray-800/70 p-3 rounded-lg"><p>Finalize icon set</p></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold mb-3">In Progress (1)</h4>
+                                             <div class="space-y-3">
+                                                <div class="bg-gray-800/70 p-3 rounded-lg border-l-4 border-brand-cyan"><p>Develop high-fidelity homepage mockups</p></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold mb-3">Done (4)</h4>
+                                            <div class="space-y-3">
+                                                <div class="bg-gray-800/70 p-3 rounded-lg opacity-60"><p class="line-through">Initial wireframes</p></div>
+                                                <div class="bg-gray-800/70 p-3 rounded-lg opacity-60"><p class="line-through">User research summary</p></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- REVISIONS -->
+                                <div id="revisions" class="studio-tab-content" style="display:none;">
+                                    <h3 class="text-2xl font-bold mb-4">Revision History</h3>
+                                    <div class="space-y-4">
+                                        <!-- Revision Item -->
+                                        <div class="bg-gray-800/70 p-4 rounded-lg">
+                                            <div class="flex justify-between items-start">
+                                                <div>
+                                                    <h4 class="font-bold text-lg">Homepage Mockup V2</h4>
+                                                    <p class="text-sm text-gray-400">Submitted by Alina Petrova - Aug 29, 2025</p>
+                                                </div>
+                                                <span class="text-xs font-semibold bg-yellow-500/50 text-yellow-200 py-1 px-3 rounded-full">Pending Review</span>
+                                            </div>
+                                            <p class="mt-3 text-gray-300">"Here's the second pass at the homepage. I've incorporated the new color palette and updated the hero section as requested."</p>
+                                            <div class="mt-4 flex space-x-3">
+                                                <button class="clay-button bg-green-600/80 text-white text-sm font-bold py-2 px-4 rounded-lg">Approve</button>
+                                                <button class="clay-button bg-gray-700 text-white text-sm font-bold py-2 px-4 rounded-lg">Request Changes</button>
+                                            </div>
+                                        </div>
+                                        <!-- Approved Revision Item -->
+                                        <div class="bg-gray-800/70 p-4 rounded-lg opacity-70">
+                                            <div class="flex justify-between items-start">
+                                                <div>
+                                                    <h4 class="font-bold text-lg">Homepage Mockup V1</h4>
+                                                    <p class="text-sm text-gray-400">Submitted by Alina Petrova - Aug 27, 2025</p>
+                                                </div>
+                                                <span class="text-xs font-semibold bg-green-500/50 text-green-200 py-1 px-3 rounded-full">Approved</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- CHAT -->
+                                <div id="chat" class="studio-tab-content" style="display:none;">
+                                    <div class="flex flex-col h-96">
+                                        <div class="flex-grow space-y-4 p-4 bg-gray-900/50 rounded-t-lg overflow-y-auto">
+                                            <!-- Outgoing Message -->
+                                            <div class="flex items-end justify-end">
+                                                <div class="bg-brand-purple rounded-lg p-3 max-w-xs">
+                                                    <p class="text-sm">Hey Alina, the new wireframes look great! Just one question about the filters on the search page.</p>
+                                                </div>
+                                            </div>
+                                            <!-- Incoming Message -->
+                                            <div class="flex items-end">
+                                                <img src="https://i.pravatar.cc/150?u=designer1" class="w-8 h-8 rounded-full mr-3" />
+                                                <div class="bg-gray-700 rounded-lg p-3 max-w-xs">
+                                                    <p class="text-sm">Thanks! Glad you like them. What's up with the filters?</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="p-4 bg-gray-800/80 rounded-b-lg">
+                                            <div class="flex items-center">
+                                                <input type="text" placeholder="Type your message..." class="flex-grow bg-gray-700 border border-gray-600 rounded-l-lg px-4 py-2 focus:ring-2 focus:ring-brand-cyan focus:outline-none">
+                                                <button class="clay-button bg-brand-cyan text-gray-900 font-bold py-2 px-4 rounded-r-lg">Send</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- MEETINGS -->
+                                <div id="meetings" class="studio-tab-content" style="display:none;">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <h3 class="text-2xl font-bold">Upcoming Meetings</h3>
+                                        <button class="clay-button bg-brand-purple text-white font-bold py-2 px-5 rounded-lg">Schedule New Meeting</button>
+                                    </div>
+                                     <div class="space-y-4">
+                                        <!-- Meeting Item -->
+                                        <div class="bg-gray-800/70 p-4 rounded-lg flex items-center justify-between">
+                                            <div>
+                                                <h4 class="font-bold text-lg">Project Sync & V2 Review</h4>
+                                                <p class="text-sm text-gray-400">Tomorrow, Sep 1, 2025 at 11:00 AM</p>
+                                            </div>
+                                            <div class="flex items-center -space-x-2">
+                                                <img src="https://i.pravatar.cc/40?u=user1" alt="User Avatar" class="w-8 h-8 rounded-full border-2 border-gray-900">
+                                                <img src="https://i.pravatar.cc/150?u=designer1" class="w-8 h-8 rounded-full border-2 border-gray-900">
+                                            </div>
+                                            <button class="clay-button bg-gray-700 text-white text-sm font-bold py-2 px-4 rounded-lg">Join Now</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- Navigation ---
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const studioTabBtns = document.querySelectorAll('.studio-tab-btn');
+        const studioTabContents = document.querySelectorAll('.studio-tab-content');
+
+        function navigateTo(pageId) {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // Update active nav link
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('onclick').includes(pageId)) {
+                    link.classList.add('active');
+                }
+            });
+
+            window.scrollTo(0, 0); // Scroll to top on page change
+        }
+
+        function switchStudioTab(tabId) {
+             studioTabContents.forEach(content => {
+                content.style.display = 'none';
+            });
+            const targetContent = document.getElementById(tabId);
+            if (targetContent) {
+                targetContent.style.display = 'block';
+            }
+
+            // Update active tab button style
+             studioTabBtns.forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.color = '';
+                btn.style.textShadow = '';
+            });
+             const activeBtn = document.querySelector(`.studio-tab-btn[onclick*="${tabId}"]`);
+            if(activeBtn){
+                activeBtn.classList.add('active');
+                activeBtn.style.color = 'var(--tw-color-brand-cyan)';
+                activeBtn.style.textShadow = '0 0 8px var(--tw-color-brand-cyan)';
+            }
+        }
+
+        // Initial setup for first page load
+        document.addEventListener('DOMContentLoaded', () => {
+            navigateTo('homePage');
+            switchStudioTab('taskBoard'); // Set default studio tab
+        });
+    </script>
+</body>
+</html>
+
